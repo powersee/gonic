@@ -1,7 +1,6 @@
 package ctrladmin
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/gorilla/sessions"
@@ -12,20 +11,20 @@ func (c *Controller) ServeLoginDo(w http.ResponseWriter, r *http.Request) {
 	username := r.FormValue("username")
 	password := r.FormValue("password")
 	if username == "" || password == "" {
-		sessAddFlashW(session, []string{"please provide username and password"})
+		sessAddFlashW(session, []string{tr(r, "please provide username and password")})
 		sessLogSave(session, w, r)
 		http.Redirect(w, r, c.resolveProxyPath("/admin/login"), http.StatusSeeOther)
 		return
 	}
 	user, err := c.dbc.GetUserByName(username)
 	if err != nil {
-		sessAddFlashW(session, []string{fmt.Sprintf("error finding user: %v", err)})
+		sessAddFlashW(session, []string{tr(r, "error finding user: %v", err)})
 		sessLogSave(session, w, r)
 		http.Redirect(w, r, c.resolveProxyPath("/admin/login"), http.StatusSeeOther)
 		return
 	}
 	if user == nil || password != user.Password {
-		sessAddFlashW(session, []string{"invalid username / password"})
+		sessAddFlashW(session, []string{tr(r, "invalid username / password")})
 		sessLogSave(session, w, r)
 		http.Redirect(w, r, c.resolveProxyPath("/admin/login"), http.StatusSeeOther)
 		return

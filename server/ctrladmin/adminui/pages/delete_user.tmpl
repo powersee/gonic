@@ -3,11 +3,11 @@
 
 {{ component "block" (props .
     "Icon" "user"
-    "Name" (printf "deleting user %s" .SelectedUser.Name)
-    "Desc" "are you sure? this will also delete their plays, playlists, starred, rated, etc."
+    "Name" (tr $.Language "deleting user %s" .SelectedUser.Name)
+    "Desc" (tr $.Language "are you sure? this will also delete their plays, playlists, starred, rated, etc.")
 ) }}
     <form class="inline-block" action="{{ printf "/admin/delete_user_do?user=%s" .SelectedUser.Name | path }}" method="post">
-        <input type="submit" value="yes">
+        <input type="submit" value="{{ tr $.Language "yes" }}">
     </form>
 {{ end }}
 

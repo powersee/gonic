@@ -3,96 +3,96 @@
 
 {{ component "block" (props .
     "Icon" "chart-pie"
-    "Name" "stats"
-    "Desc" "total items found in all watched folders"
+    "Name" (tr $.Language "stats")
+    "Desc" (tr $.Language "total items found in all watched folders")
 ) }}
     <div class="grid grid-cols-[auto_min-content] gap-2 gap-x-5 text-right">
-        <div class="text-gray-500">folders</div>
+        <div class="text-gray-500">{{ tr $.Language "folders" }}</div>
         <div class="font-bold">{{ .Stats.Folders }}</div>
-        <div class="text-gray-500">albums</div>
+        <div class="text-gray-500">{{ tr $.Language "albums" }}</div>
         <div class="font-bold">{{ .Stats.Albums }}</div>
-        <div class="text-gray-500">artists</div>
+        <div class="text-gray-500">{{ tr $.Language "artists" }}</div>
         <div class="font-bold">{{ .Stats.Artists }}</div>
-        <div class="text-gray-500">album artists</div>
+        <div class="text-gray-500">{{ tr $.Language "album artists" }}</div>
         <div class="font-bold">{{ .Stats.AlbumArtists }}</div>
-        <div class="text-gray-500">tracks</div>
+        <div class="text-gray-500">{{ tr $.Language "tracks" }}</div>
         <div class="font-bold">{{ .Stats.Tracks }}</div>
-        <div class="text-gray-500">internet radio stations</div>
+        <div class="text-gray-500">{{ tr $.Language "internet radio stations" }}</div>
         <div class="font-bold">{{ .Stats.InternetRadioStations }}</div>
-        <div class="text-gray-500">podcasts</div>
+        <div class="text-gray-500">{{ tr $.Language "podcasts" }}</div>
         <div class="font-bold">{{ .Stats.Podcasts }}</div>
     </div>
 {{ end }}
 
 {{ component "block" (props .
     "Icon" "users"
-    "Name" "user management"
-    "Desc" "manage user accounts for subsonic api and web interface access"
+    "Name" (tr $.Language "user management")
+    "Desc" (tr $.Language "manage user accounts for subsonic api and web interface access")
 ) }}
 <div class="grid grid-cols-[repeat(3,auto)_max-content] md:grid-cols-[auto_repeat(5,min-content)] gap-2 gap-x-5 items-center text-right">
     {{ range $user := .AllUsers }}
         <div class="col-span-3 md:col-auto ellipsis">{{ $user.Name }}</div>
-        <div class="text-gray-500 whitespace-nowrap">{{ $user.CreatedAt | date }}</div>
-        {{ component "link" (props . "To" (printf "/admin/change_username?user=%s" $user.Name | path)) }}username{{ end }}
-        {{ component "link" (props . "To" (printf "/admin/change_password?user=%s" $user.Name | path)) }}password{{ end }}
-        {{ component "link" (props . "To" (printf "/admin/change_avatar?user=%s" $user.Name | path)) }}avatar{{ end }}
+        <div class="text-gray-500 whitespace-nowrap">{{ $user.CreatedAt | localizedDate $.Language }}</div>
+        {{ component "link" (props $ "To" (printf "/admin/change_username?user=%s" $user.Name | path)) }}{{ tr $.Language "username" }}{{ end }}
+        {{ component "link" (props $ "To" (printf "/admin/change_password?user=%s" $user.Name | path)) }}{{ tr $.Language "password" }}{{ end }}
+        {{ component "link" (props $ "To" (printf "/admin/change_avatar?user=%s" $user.Name | path)) }}{{ tr $.Language "avatar" }}{{ end }}
         {{ if $user.IsAdmin }}
-            <div class="text-gray-500">delete<span class="hidden md:inline">&#8230;</span></div>
+            <div class="text-gray-500">{{ tr $.Language "delete" }}<span class="hidden md:inline">&#8230;</span></div>
         {{ else }}
-            {{ component "link" (props . "To" (printf "/admin/delete_user?user=%s" $user.Name | path)) }}delete{{ end }}
+            {{ component "link" (props $ "To" (printf "/admin/delete_user?user=%s" $user.Name | path)) }}{{ tr $.Language "delete" }}{{ end }}
         {{ end }}
     {{ end }}
     {{ if .User.IsAdmin }}
-        <div class="col-span-full">{{ component "link" (props . "To" (path "/admin/create_user")) }}create new{{ end }}</div>
+        <div class="col-span-full">{{ component "link" (props . "To" (path "/admin/create_user")) }}{{ tr $.Language "create new" }}{{ end }}</div>
     {{ end }}
 </div>
 {{ end }}
 
 {{ component "block" (props .
     "Icon" "folder-tree"
-    "Name" "recent folders"
+    "Name" (tr $.Language "recent folders")
 ) }}
     <div class="grid grid-cols-[1fr,auto] gap-x-3 gap-y-2 items-center justify-items-end">
         {{ if eq (len .RecentFolders) 0 }}
-            <div class="col-span-full text-gray-500">no folders yet</div>
+            <div class="col-span-full text-gray-500">{{ tr $.Language "no folders yet" }}</div>
         {{ end }}
         {{ range $folder := .RecentFolders }}
             <div class="text-left ellipsis">{{ $folder.RightPath }}</div>
             {{ if not $folder.CreatedAt.IsZero }}
-                 <div class="text-gray-500" title="{{ $folder.CreatedAt }}">{{ $folder.CreatedAt | dateHuman }}</div>
+                 <div class="text-gray-500" title="{{ $folder.CreatedAt }}">{{ $folder.CreatedAt | localizedTime $.Language }}</div>
             {{ else }}
                  <span></span>
             {{ end }}
         {{ end }}
         {{ if and (not .IsScanning) (.User.IsAdmin) }}
             {{ if not .LastScanTime.IsZero }}
-                <p class="col-span-full text-gray-500" title="{{ .LastScanTime }}">scanned {{ .LastScanTime | dateHuman }}</p>
+                <p class="col-span-full text-gray-500" title="{{ .LastScanTime }}">{{ tr $.Language "scanned" }} {{ .LastScanTime | localizedTime $.Language }}</p>
             {{ end }}
             <form class="col-span-full" action="{{ path "/admin/start_scan_inc_do" }}" method="post">
-                <input type="submit" title="start a incremental scan. gonic will only scan files that have changed since the last scan. it is usually quite fast" value="scan (i)">
+                <input type="submit" title="{{ tr $.Language "start a incremental scan. gonic will only scan files that have changed since the last scan. it is usually quite fast" }}" value="{{ tr $.Language "scan (i)" }}">
             </form>
             <form class="col-span-full" action="{{ path "/admin/start_scan_full_do" }}" method="post">
-                <input type="submit" title="start a slow scan. gonic will not check the timestamps of changed files. you generally shouldn't need this" value="scan slow (i)">
+                <input type="submit" title="{{ tr $.Language "start a slow scan. gonic will not check the timestamps of changed files. you generally shouldn't need this" }}" value="{{ tr $.Language "scan slow (i)" }}">
             </form>
         {{ end }}
-        {{ if .IsScanning }}<p class="text-green-500 col-span-full">scan in progress...</p>{{ end }}
+        {{ if .IsScanning }}<p class="text-green-500 col-span-full">{{ tr $.Language "scan in progress..." }}</p>{{ end }}
     </div>
 {{ end }}
 
 {{ component "block" (props .
     "Icon" "music"
-    "Name" "transcoding"
-    "Desc" "profiles applied when streaming, via both the <span class=\"italic text-gray-800\">stream</span> endpoint and the opensubsonic <a class='text-blue-500' href='https://opensubsonic.netlify.app/docs/extensions/transcoding/' target='_blank' rel='noopener noreferrer'>transcoding extension</a>. with stream, clients adjust the bitrate via the <span class=\"italic text-gray-800\">maxBitRate</span> param. with the extension, bitrate is negotiated from the client's capabilities"
+    "Name" (tr $.Language "transcoding")
+    "Desc" (tr $.Language "profiles applied when streaming, via both the <span class=\"italic text-gray-800\">stream</span> endpoint and the opensubsonic <a class='text-blue-500' href='https://opensubsonic.netlify.app/docs/extensions/transcoding/' target='_blank' rel='noopener noreferrer'>transcoding extension</a>. with stream, clients adjust the bitrate via the <span class=\"italic text-gray-800\">maxBitRate</span> param. with the extension, bitrate is negotiated from the client's capabilities")
 ) }}
     <div class="text-left">
-        <div class="text-gray-900 font-bold">override per format</div>
-        <div class="font-medium text-gray-500">one per format. with stream, picked by the client's <span class="italic text-gray-800">format</span> param, topmost being the fallback when no format is specified. with the extension, picked by the negotiated format</div>
+        <div class="text-gray-900 font-bold">{{ tr $.Language "override per format" }}</div>
+        <div class="font-medium text-gray-500">{{ tr $.Language "one per format. with stream, picked by the client's format param, topmost being the fallback when no format is specified. with the extension, picked by the negotiated format" }}</div>
     </div>
     <div class="grid grid-cols-[1fr_auto] gap-2 items-center justify-items-end">
         {{ range $i, $fp := .TranscodeFormatPreferences }}
-            <div>{{ $fp.Profile }} <span class="text-gray-500">(for {{ (index $.TranscodeProfiles $fp.Profile).Codec.Name }}{{ if eq $i 0 }}, default{{ end }})</span></div>
+            <div>{{ $fp.Profile }} <span class="text-gray-500">({{ tr $.Language "for" }} {{ (index $.TranscodeProfiles $fp.Profile).Codec.Name }}{{ if eq $i 0 }}, {{ tr $.Language "default" }}{{ end }})</span></div>
             <form class="contents" action="{{ printf "/admin/delete_transcode_format_pref_do?profile=%s" $fp.Profile | path }}" method="post">
-            <input type="submit" value="delete">
+            <input type="submit" value="{{ tr $.Language "delete" }}">
             </form>
         {{ end }}
         {{ if not .TranscodeFormatsExhausted }}
@@ -100,29 +100,29 @@
             <select name="profile">
                 {{ range $codec, $names := .TranscodeProfilesByCodec }}<optgroup label="{{ $codec }}">{{ range $name := $names }}<option value="{{ $name }}">{{ $name }}</option>{{ end }}</optgroup>{{ end }}
             </select>
-            <input type="submit" value="save">
+            <input type="submit" value="{{ tr $.Language "save" }}">
             </form>
         {{ end }}
     </div>
 
     <div class="text-left pt-3">
-        <div class="text-gray-900 font-bold">override per client</div>
-        <div class="font-medium text-gray-500">force a profile for a client, beating the per-format overrides. with stream, replaces the requested format. with the extension, denies direct play. seeking may not work. client names are in the gonic logs. use <span class="italic text-gray-800">*</span> as a catch-all</div>
+        <div class="text-gray-900 font-bold">{{ tr $.Language "override per client" }}</div>
+        <div class="font-medium text-gray-500">{{ tr $.Language "force a profile for a client, beating the per-format overrides. with stream, replaces the requested format. with the extension, denies direct play. seeking may not work. client names are in the gonic logs. use * as a catch-all" }}</div>
     </div>
     <div class="grid grid-cols-[1fr_1fr_auto] gap-2 items-center justify-items-end">
         {{ range $pref := .TranscodePreferences }}
             <div class="ellipsis">{{ $pref.Client }}</div>
             <div>{{ $pref.Profile }}</div>
             <form class="contents" action="{{ printf "/admin/delete_transcode_pref_do?client=%s" $pref.Client | path }}" method="post">
-            <input type="submit" value="delete">
+            <input type="submit" value="{{ tr $.Language "delete" }}">
             </form>
         {{ end }}
         <form class="contents" action="{{ path "/admin/create_transcode_pref_do" }}" method="post">
-        <input type="text" name="client" placeholder="client name">
+        <input type="text" name="client" placeholder="{{ tr $.Language "client name" }}">
         <select name="profile">
             {{ range $codec, $names := .TranscodeProfilesByCodec }}<optgroup label="{{ $codec }}">{{ range $name := $names }}<option value="{{ $name }}">{{ $name }}</option>{{ end }}</optgroup>{{ end }}
         </select>
-        <input type="submit" value="save">
+        <input type="submit" value="{{ tr $.Language "save" }}">
         </form>
     </div>
 {{ end }}
@@ -130,29 +130,29 @@
 {{ component "block" (props .
     "Icon" "lastfm"
     "Name" "last.fm"
-    "Desc" "scrobble to last.fm on a per user basis. adding an api key will also help gonic get rich artist info and images for subsonic clients"
+    "Desc" (tr $.Language "scrobble to last.fm on a per user basis. adding an api key will also help gonic get rich artist info and images for subsonic clients")
 ) }}
     <div class="flex flex-col gap-2 items-end">
     {{ if .CurrentLastFMAPIKey }}
         {{ if .User.LastFMSession }}
-            <p class="text-gray-500">current status <span class="font-bold text-green-500">linked</span></p>
+            <p class="text-gray-500">{{ tr $.Language "current status" }} <span class="font-bold text-green-500">{{ tr $.Language "linked" }}</span></p>
             <form class="contents" action="{{ path "/admin/unlink_lastfm_do" }}" method="post">
-                <input type="submit" value="unlink">
+                <input type="submit" value="{{ tr $.Language "unlink" }}">
             </form>
         {{ else }}
-            <p class="text-gray-500">current status <span class="font-bold text-red-400">unlinked</span></p>
+            <p class="text-gray-500">{{ tr $.Language "current status" }} <span class="font-bold text-red-400">{{ tr $.Language "unlinked" }}</span></p>
             {{ $cbPath := path "/admin/link_lastfm_do" }}
             {{ $cbURL := printf "%s%s" .RequestRoot $cbPath }}
-            <div>{{ component "link" (props . "To" (printf "https://www.last.fm/api/auth/?api_key=%s&cb=%s" .CurrentLastFMAPIKey $cbURL)) }}link{{ end }}</div>
+            <div>{{ component "link" (props . "To" (printf "https://www.last.fm/api/auth/?api_key=%s&cb=%s" .CurrentLastFMAPIKey $cbURL)) }}{{ tr $.Language "link" }}{{ end }}</div>
         {{ end }}
     {{ else }}
-        <p class="font-bold">api key not set</p>
+        <p class="font-bold">{{ tr $.Language "api key not set" }}</p>
         {{ if not .User.IsAdmin }}
-            <p class="text-gray-500">please ask your admin to set it</p>
+            <p class="text-gray-500">{{ tr $.Language "please ask your admin to set it" }}</p>
         {{ end }}
     {{ end }}
     {{ if .User.IsAdmin }}
-        <p>{{ component "link" (props . "To" (path "/admin/update_lastfm_api_key" )) }}update api key{{ end }}</p>
+        <p>{{ component "link" (props . "To" (path "/admin/update_lastfm_api_key" )) }}{{ tr $.Language "update api key" }}{{ end }}</p>
     {{ end }}
     </div>
 {{ end }}
@@ -160,20 +160,20 @@
 {{ component "block" (props .
     "Icon" "brain"
     "Name" "listenbrainz"
-    "Desc" "scrobble to listenbrainz and compatible sites on a per user basis"
+    "Desc" (tr $.Language "scrobble to listenbrainz and compatible sites on a per user basis")
 ) }}
     <div class="grid grid-cols-[1fr_1fr_auto] gap-2 items-center justify-items-end">
     {{ if .User.ListenBrainzToken }}
-        <p class="text-gray-500 col-span-full">current status <span class="font-bold text-green-500">linked</span></p>
+        <p class="text-gray-500 col-span-full">{{ tr $.Language "current status" }} <span class="font-bold text-green-500">{{ tr $.Language "linked" }}</span></p>
         <form class="contents" action="{{ path "/admin/unlink_listenbrainz_do" }}" method="post">
-            <input class="col-span-full" type="submit" value="unlink">
+            <input class="col-span-full" type="submit" value="{{ tr $.Language "unlink" }}">
         </form>
     {{ else }}
-        <p class="text-gray-500 col-span-full">current status <span class="font-bold text-red-400">unlinked</span></p>
+        <p class="text-gray-500 col-span-full">{{ tr $.Language "current status" }} <span class="font-bold text-red-400">{{ tr $.Language "unlinked" }}</span></p>
         <form class="contents" action="{{ path "/admin/link_listenbrainz_do" }}" method="post">
-        <input type="text" name="url" placeholder="server addr" value="{{ default .DefaultListenBrainzURL .User.ListenBrainzURL }}">
-        <input type="text" name="token" placeholder="api key" value="{{ .User.ListenBrainzToken }}">
-        <input type="submit" value="update">
+        <input type="text" name="url" placeholder="{{ tr $.Language "server addr" }}" value="{{ default .DefaultListenBrainzURL .User.ListenBrainzURL }}">
+        <input type="text" name="token" placeholder="{{ tr $.Language "api key" }}" value="{{ .User.ListenBrainzToken }}">
+        <input type="submit" value="{{ tr $.Language "update" }}">
         </form>
     {{ end }}
     </div>
@@ -182,28 +182,28 @@
 {{ if .User.IsAdmin }}
 {{ component "block" (props .
     "Icon" "rss"
-    "Name" "podcasts"
-    "Desc" "you can add podcasts rss feeds here"
+    "Name" (tr $.Language "podcasts")
+    "Desc" (tr $.Language "you can add podcasts rss feeds here")
 ) }}
     <div class="grid grid-cols-[auto_auto_min-content] md:grid-cols-[5fr_3fr_auto_auto] gap-2 items-center justify-items-end">
         {{ range $pref := .Podcasts }}
             <div class="ellipsis">{{ $pref.Title }}</div>
             <form class="contents" action="{{ printf "/admin/update_podcast_do?id=%d" $pref.ID | path }}" method="post">
                 <select class="auto-submit" name="setting">
-                    <option value="latest" {{ if eq $pref.AutoDownload "latest" }}selected="selected"{{ end }}>download latest</option>
-                    <option value="none"   {{ if eq (default "none" $pref.AutoDownload) "none" }}selected="selected"{{ end }}>no auto download</option>
+                    <option value="latest" {{ if eq $pref.AutoDownload "latest" }}selected="selected"{{ end }}>{{ tr $.Language "download latest" }}</option>
+                    <option value="none"   {{ if eq (default "none" $pref.AutoDownload) "none" }}selected="selected"{{ end }}>{{ tr $.Language "no auto download" }}</option>
                 </select>
             </form>
             <form class="hidden md:contents" action="{{ printf "/admin/download_podcast_do?id=%d" $pref.ID | path }}" method="post">
-                <input type="submit" value="download all">
+                <input type="submit" value="{{ tr $.Language "download all" }}">
             </form>
             <form class="contents" action="{{ printf "/admin/delete_podcast_do?id=%d" $pref.ID | path }}" method="post">
-                <input type="submit" value="delete">
+                <input type="submit" value="{{ tr $.Language "delete" }}">
             </form>
         {{ end }}
         <form class="contents" action="{{ path "/admin/add_podcast_do" }}" method="post">
-            <input class="md:col-start-2 col-span-2" type="text" name="feed" placeholder="rss feed url">
-            <input type="submit" value="add new">
+            <input class="md:col-start-2 col-span-2" type="text" name="feed" placeholder="{{ tr $.Language "rss feed url" }}">
+            <input type="submit" value="{{ tr $.Language "add new" }}">
         </form>
     </div>
 {{ end }}
@@ -212,26 +212,26 @@
 {{ if .User.IsAdmin }}
 {{ component "block" (props .
     "Icon" "rss"
-    "Name" "internet radio stations"
-    "Desc" "you can add and update internet radio stations here"
+    "Name" (tr $.Language "internet radio stations")
+    "Desc" (tr $.Language "you can add and update internet radio stations here")
 ) }}
     <div class="grid grid-cols-[1fr_1fr_min-content_min-content] md:grid-cols-[1fr_1fr_1fr_auto_auto] gap-2 items-center justify-items-end">
         {{ range $pref := .InternetRadioStations }}
             <form class="contents" action="{{ printf "/admin/update_internet_radio_station_do?id=%d" $pref.ID | path }}" method="post">
             <input class="col-span-full md:col-auto" type="text" name="name" value={{ $pref.Name }}>
-            <input type="text" name="streamURL" placeholder="stream url" value={{ $pref.StreamURL }}>
-            <input type="text" name="homepageURL" placeholder="homepage url" value={{ $pref.HomepageURL }}>
-            <input type="submit" value="update">
+            <input type="text" name="streamURL" placeholder="{{ tr $.Language "stream url" }}" value={{ $pref.StreamURL }}>
+            <input type="text" name="homepageURL" placeholder="{{ tr $.Language "homepage url" }}" value={{ $pref.HomepageURL }}>
+            <input type="submit" value="{{ tr $.Language "update" }}">
             </form>
             <form class="contents" action="{{ printf "/admin/delete_internet_radio_station_do?id=%d" $pref.ID | path }}" method="post">
-            <input type="submit" value="delete">
+            <input type="submit" value="{{ tr $.Language "delete" }}">
             </form>
         {{ end }}
         <form class="contents" action="{{ path "/admin/add_internet_radio_station_do" }}" method="post">
-        <input type="text" name="name" placeholder="name">
-        <input type="text" name="streamURL" placeholder="stream url">
-        <input type="text" name="homepageURL" placeholder="homepage url">
-        <input class="col-auto md:col-span-2" type="submit" value="add">
+        <input type="text" name="name" placeholder="{{ tr $.Language "name" }}">
+        <input type="text" name="streamURL" placeholder="{{ tr $.Language "stream url" }}">
+        <input type="text" name="homepageURL" placeholder="{{ tr $.Language "homepage url" }}">
+        <input class="col-auto md:col-span-2" type="submit" value="{{ tr $.Language "add" }}">
         </form>
     </div>
 {{ end }}

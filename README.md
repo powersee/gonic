@@ -31,6 +31,17 @@
 the default login is **admin**/**admin**.  
 password can then be changed from the web interface
 
+### web interface language
+
+the web interface supports English and Simplified Chinese. it initially follows
+the browser's preferred language, falling back to English. use the language
+selector on any admin page (including login) to choose a language; the selection
+is remembered in a browser cookie for one year. this does not change Subsonic API
+responses or music metadata.
+
+简体中文 translations are in `server/ctrladmin/adminui/locales/zh-CN.json`. English source
+strings are translation keys and also serve as the fallback for missing entries.
+
 ### ...from source
 
 <https://github.com/sentriz/gonic/wiki/installation#from-source>

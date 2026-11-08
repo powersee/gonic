@@ -78,6 +78,7 @@ func New(dbc *db.DB, sessDB *gormstore.Store, scanner *scanner.Scanner, podcasts
 	)
 
 	c.Handle("GET /static/", http.FileServer(http.FS(adminui.StaticFS)))
+	c.HandleFunc("POST /language", c.ServeLanguage)
 
 	// public routes (creates session)
 	c.Handle("GET /login", baseChain(resp(c.ServeLogin)))
@@ -147,7 +148,7 @@ func withUserSession(dbc *db.DB, resolvePath func(string) string) handlerutil.Mi
 			session := r.Context().Value(CtxSession).(*sessions.Session)
 			userID, ok := session.Values["user"].(int)
 			if !ok {
-				sessAddFlashW(session, []string{"you are not authenticated"})
+				sessAddFlashW(session, []string{tr(r, "you are not authenticated")})
 				sessLogSave(session, w, r)
 				http.Redirect(w, r, resolvePath("/admin/login"), http.StatusSeeOther)
 				return
@@ -178,7 +179,7 @@ func withAdminSession(next http.Handler) http.Handler {
 		session := r.Context().Value(CtxSession).(*sessions.Session)
 		user := r.Context().Value(CtxUser).(*db.User)
 		if !user.IsAdmin {
-			sessAddFlashW(session, []string{"you are not an admin"})
+			sessAddFlashW(session, []string{tr(r, "you are not an admin")})
 			sessLogSave(session, w, r)
 			http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
 			return
@@ -217,6 +218,7 @@ func respHandler(templateFS embed.FS, resolvePath func(string) string) func(next
 	return func(next handlerAdmin) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			resp := next(r)
+			lang := requestLanguage(r)
 			session, ok := r.Context().Value(CtxSession).(*sessions.Session)
 			if ok {
 				sessAddFlashN(session, resp.flashN)
@@ -231,7 +233,7 @@ func respHandler(templateFS embed.FS, resolvePath func(string) string) func(next
 				return
 			}
 			if resp.err != "" {
-				http.Error(w, resp.err, resp.code)
+				http.Error(w, translate(lang, resp.err), resp.code)
 				return
 			}
 			if resp.template == "" {
@@ -243,6 +245,7 @@ func respHandler(templateFS embed.FS, resolvePath func(string) string) func(next
 				resp.data = &templateData{}
 			}
 			resp.data.Version = gonic.Version
+			resp.data.Language = lang
 			if session != nil {
 				resp.data.Flashes = session.Flashes()
 				if err := session.Save(r, w); err != nil {
@@ -264,6 +267,9 @@ func respHandler(templateFS embed.FS, resolvePath func(string) string) func(next
 			}
 
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Content-Language", lang)
+			w.Header().Add("Vary", "Accept-Language")
+			w.Header().Add("Vary", "Cookie")
 			if resp.code != 0 {
 				w.WriteHeader(resp.code)
 			}
@@ -280,9 +286,10 @@ func respRaw(h http.HandlerFunc) http.Handler {
 
 type templateData struct {
 	// common
-	Flashes []any
-	User    *db.User
-	Version string
+	Flashes  []any
+	User     *db.User
+	Version  string
+	Language string
 
 	// home
 	Stats                      db.Stats
@@ -311,6 +318,9 @@ type templateData struct {
 
 func funcMap() template.FuncMap {
 	return template.FuncMap{
+		"tr":            translate,
+		"localizedDate": localizedDate,
+		"localizedTime": localizedTime,
 		"str": func(in any) string {
 			v, _ := json.Marshal(in)
 			return string(v)
@@ -339,6 +349,11 @@ func funcMap() template.FuncMap {
 			merged := map[string]any{}
 			if structs.IsStruct(parent) {
 				merged = structs.Map(parent)
+			}
+			if values, ok := parent.(map[string]any); ok {
+				for k, v := range values {
+					merged[k] = v
+				}
 			}
 			merged["Props"] = props
 			return merged
