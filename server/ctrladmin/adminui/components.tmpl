@@ -1,5 +1,5 @@
 {{ define "block" }}
-    <div class="border-b-2 border-r-2 border-gray-300/80 bg-gray-50 p-4">
+    <div class="border-b-2 border-r-2 border-gray-300/80 bg-gray-50 p-4{{ if .Props.Class }} {{ .Props.Class }}{{ end }}">
         <div class="inline-flex items-center gap-x-3">
             <span class="text-gray-500/80 w-4">{{ component "icon" .Props.Icon }}{{ end }}</span>
             <span class="text-gray-900 font-bold">{{ .Props.Name }}</span>
@@ -58,6 +58,7 @@
           }
         </style>
         <link rel="stylesheet" href="{{ path "/admin/static/style.css" | noCache }}">
+        <link rel="stylesheet" href="{{ path "/admin/static/users.css" | noCache }}">
         <link rel="shortcut icon" href="{{ path "/admin/static/favicon.ico" }}" type="image/x-icon">
         <link rel="icon" href="{{ path "/admin/static/favicon.ico" }}" type="image/x-icon">
         <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">

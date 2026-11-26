@@ -26,13 +26,18 @@
 
 {{ component "block" (props .
     "Icon" "users"
+    "Class" "user-management"
     "Name" (tr $.Language "user management")
     "Desc" (tr $.Language "manage user accounts for subsonic api and web interface access")
 ) }}
-<div class="grid grid-cols-[repeat(3,auto)_max-content] md:grid-cols-[auto_repeat(5,min-content)] gap-2 gap-x-5 items-center text-right">
+<div class="user-list">
     {{ range $user := .AllUsers }}
-        <div class="col-span-3 md:col-auto ellipsis">{{ $user.Name }}</div>
-        <div class="text-gray-500 whitespace-nowrap">{{ $user.CreatedAt | localizedDate $.Language }}</div>
+        <div class="user-row">
+        <div class="user-details">
+            <div class="user-name" title="{{ $user.Name }}">{{ $user.Name }}</div>
+            <div class="user-created text-gray-500">{{ $user.CreatedAt | localizedDate $.Language }}</div>
+        </div>
+        <div class="user-actions">
         {{ component "link" (props $ "To" (printf "/admin/change_username?user=%s" $user.Name | path)) }}{{ tr $.Language "username" }}{{ end }}
         {{ component "link" (props $ "To" (printf "/admin/change_password?user=%s" $user.Name | path)) }}{{ tr $.Language "password" }}{{ end }}
         {{ component "link" (props $ "To" (printf "/admin/change_avatar?user=%s" $user.Name | path)) }}{{ tr $.Language "avatar" }}{{ end }}
@@ -41,9 +46,11 @@
         {{ else }}
             {{ component "link" (props $ "To" (printf "/admin/delete_user?user=%s" $user.Name | path)) }}{{ tr $.Language "delete" }}{{ end }}
         {{ end }}
+        </div>
+        </div>
     {{ end }}
     {{ if .User.IsAdmin }}
-        <div class="col-span-full">{{ component "link" (props . "To" (path "/admin/create_user")) }}{{ tr $.Language "create new" }}{{ end }}</div>
+        <div class="user-create">{{ component "link" (props . "To" (path "/admin/create_user")) }}{{ tr $.Language "create new" }}{{ end }}</div>
     {{ end }}
 </div>
 {{ end }}
