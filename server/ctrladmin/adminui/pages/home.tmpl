@@ -19,8 +19,10 @@
         <div class="font-bold">{{ .Stats.Tracks }}</div>
         <div class="text-gray-500">{{ tr $.Language "internet radio stations" }}</div>
         <div class="font-bold">{{ .Stats.InternetRadioStations }}</div>
+        {{ if .PodcastsEnabled }}
         <div class="text-gray-500">{{ tr $.Language "podcasts" }}</div>
         <div class="font-bold">{{ .Stats.Podcasts }}</div>
+        {{ end }}
     </div>
 {{ end }}
 
@@ -186,7 +188,7 @@
     </div>
 {{ end }}
 
-{{ if .User.IsAdmin }}
+{{ if and .User.IsAdmin .PodcastsEnabled }}
 {{ component "block" (props .
     "Icon" "rss"
     "Name" (tr $.Language "podcasts")

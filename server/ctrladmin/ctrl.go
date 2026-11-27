@@ -114,10 +114,12 @@ func New(dbc *db.DB, sessDB *gormstore.Store, scanner *scanner.Scanner, podcasts
 	c.Handle("POST /update_lastfm_api_key_do", adminChain(resp(c.ServeUpdateLastFMAPIKeyDo)))
 	c.Handle("POST /start_scan_inc_do", adminChain(resp(c.ServeStartScanIncDo)))
 	c.Handle("POST /start_scan_full_do", adminChain(resp(c.ServeStartScanFullDo)))
-	c.Handle("POST /add_podcast_do", adminChain(resp(c.ServePodcastAddDo)))
-	c.Handle("POST /delete_podcast_do", adminChain(resp(c.ServePodcastDeleteDo)))
-	c.Handle("POST /download_podcast_do", adminChain(resp(c.ServePodcastDownloadDo)))
-	c.Handle("POST /update_podcast_do", adminChain(resp(c.ServePodcastUpdateDo)))
+	if podcasts != nil {
+		c.Handle("POST /add_podcast_do", adminChain(resp(c.ServePodcastAddDo)))
+		c.Handle("POST /delete_podcast_do", adminChain(resp(c.ServePodcastDeleteDo)))
+		c.Handle("POST /download_podcast_do", adminChain(resp(c.ServePodcastDownloadDo)))
+		c.Handle("POST /update_podcast_do", adminChain(resp(c.ServePodcastUpdateDo)))
+	}
 	c.Handle("POST /add_internet_radio_station_do", adminChain(resp(c.ServeInternetRadioStationAddDo)))
 	c.Handle("POST /delete_internet_radio_station_do", adminChain(resp(c.ServeInternetRadioStationDeleteDo)))
 	c.Handle("POST /update_internet_radio_station_do", adminChain(resp(c.ServeInternetRadioStationUpdateDo)))
@@ -309,6 +311,7 @@ type templateData struct {
 	DefaultListenBrainzURL string
 	SelectedUser           *db.User
 
+	PodcastsEnabled       bool
 	Podcasts              []*db.Podcast
 	InternetRadioStations []*db.InternetRadioStation
 

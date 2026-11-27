@@ -105,8 +105,11 @@ func (c *Controller) ServeHome(r *http.Request) *Response {
 	data.TranscodeFormatsExhausted = len(data.TranscodeFormatPreferences) >= len(data.TranscodeProfilesByCodec)
 
 	// podcasts box
-	if err := c.dbc.Find(&data.Podcasts).Error; err != nil {
-		return &Response{code: 500, err: tr(r, "error finding podcasts: %v", err)}
+	data.PodcastsEnabled = c.podcasts != nil
+	if data.PodcastsEnabled {
+		if err := c.dbc.Find(&data.Podcasts).Error; err != nil {
+			return &Response{code: 500, err: tr(r, "error finding podcasts: %v", err)}
+		}
 	}
 
 	// internet radio box

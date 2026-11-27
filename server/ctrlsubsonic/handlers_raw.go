@@ -67,6 +67,9 @@ func (c *Controller) ServeGetCoverArt(w http.ResponseWriter, r *http.Request) *s
 	}
 
 	if id.Type == specid.Playlist {
+		if c.playlistStore == nil {
+			return spec.NewError(0, "playlists are disabled; configure -playlists-path to enable")
+		}
 		user := r.Context().Value(CtxUser).(*db.User)
 		pl, err := c.playlistStore.Read(playlistIDDecode(id))
 		if err != nil {

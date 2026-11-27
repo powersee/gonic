@@ -62,14 +62,14 @@ func main() {
 	confTLSKey := flag.String("tls-key", "", "path to TLS private key (optional)")
 
 	confPodcastPurgeAgeDays := flag.Uint("podcast-purge-age", 0, "age (in days) to purge podcast episodes if not accessed (optional)")
-	confPodcastPath := flag.String("podcast-path", "", "path to podcasts")
+	confPodcastPath := flag.String("podcast-path", "", "path to podcasts (optional, leave empty to disable podcasts)")
 
-	confCachePath := flag.String("cache-path", "", "path to cache")
+	confCachePath := flag.String("cache-path", "gonic-cache", "path to cache (optional, created if missing)")
 
 	var confMusicPaths pathAliases
 	flag.Var(&confMusicPaths, "music-path", "path to music")
 
-	confPlaylistsPath := flag.String("playlists-path", "", "path to your list of new or existing m3u playlists that gonic can manage")
+	confPlaylistsPath := flag.String("playlists-path", "", "path to your list of new or existing m3u playlists that gonic can manage (optional, leave empty to disable playlists)")
 
 	confDBPath := flag.String("db-path", "gonic.db", "path to database (optional)")
 
@@ -133,13 +133,16 @@ func main() {
 		}
 	}
 
-	if *confPodcastPath, err = validatePath(*confPodcastPath); err != nil {
+	if *confPodcastPath, err = validateOptionalPath(*confPodcastPath); err != nil {
 		log.Fatalf("checking podcast directory: %v", err)
+	}
+	if err := os.MkdirAll(*confCachePath, 0o755); err != nil {
+		log.Fatalf("creating cache directory: %v", err)
 	}
 	if *confCachePath, err = validatePath(*confCachePath); err != nil {
 		log.Fatalf("checking cache directory: %v", err)
 	}
-	if *confPlaylistsPath, err = validatePath(*confPlaylistsPath); err != nil {
+	if *confPlaylistsPath, err = validateOptionalPath(*confPlaylistsPath); err != nil {
 		log.Fatalf("checking playlist directory: %v", err)
 	}
 
@@ -224,7 +227,10 @@ func main() {
 	)
 	userAgent := fmt.Sprintf("%s/%s", gonic.Name, gonic.Version)
 
-	podcast := podcast.New(dbc, *confPodcastPath, tagReader, userAgent)
+	var podcasts *podcast.Podcasts
+	if *confPodcastPath != "" {
+		podcasts = podcast.New(dbc, *confPodcastPath, tagReader, userAgent)
+	}
 	transcodeCache := cache.New(cacheDirAudio, *confTranscodeCacheSize)
 	transcoder := transcode.NewCachingTranscoder(transcode.NewFFmpegTranscoder(), transcodeCache)
 
@@ -241,9 +247,12 @@ func main() {
 	lastfmClient := lastfm.NewClient(userAgent, lastfmClientKeySecretFunc)
 	mbClient := musicbrainz.NewClient(userAgent)
 
-	playlistStore, err := playlist.NewStore(*confPlaylistsPath)
-	if err != nil {
-		log.Panicf("error creating playlists store: %v", err)
+	var playlistStore *playlist.Store
+	if *confPlaylistsPath != "" {
+		playlistStore, err = playlist.NewStore(*confPlaylistsPath)
+		if err != nil {
+			log.Panicf("error creating playlists store: %v", err)
+		}
 	}
 
 	var jukebx *jukebox.Jukebox
@@ -276,12 +285,12 @@ func main() {
 		return url.String()
 	}
 
-	ctrlAdmin, err := ctrladmin.New(dbc, sessDB, scannr, podcast, lastfmClient, resolveProxyPath)
+	ctrlAdmin, err := ctrladmin.New(dbc, sessDB, scannr, podcasts, lastfmClient, resolveProxyPath)
 	if err != nil {
 		log.Panicf("error creating admin controller: %v\n", err)
 	}
 	coverCache := cache.New(cacheDirCovers, *confCoverCacheSize)
-	ctrlSubsonic, err := ctrlsubsonic.New(dbc, scannr, *confScanNonAdmin, musicPaths, *confPodcastPath, cacheDirAudio, coverCache, jukebx, playlistStore, scrobblers, podcast, transcoder, lastfmClient, artistInfoCache, albumInfoCache, tagReader, resolveProxyPath)
+	ctrlSubsonic, err := ctrlsubsonic.New(dbc, scannr, *confScanNonAdmin, musicPaths, *confPodcastPath, cacheDirAudio, coverCache, jukebx, playlistStore, scrobblers, podcasts, transcoder, lastfmClient, artistInfoCache, albumInfoCache, tagReader, resolveProxyPath)
 	if err != nil {
 		log.Panicf("error creating subsonic controller: %v\n", err)
 	}
@@ -403,10 +412,13 @@ func main() {
 	})
 
 	errgrp.Go(func() error {
+		if podcasts == nil {
+			return nil
+		}
 		defer logJob("podcast refresh")()
 
 		ctxTick(ctx, 1*time.Hour, func() {
-			if err := podcast.RefreshPodcasts(); err != nil {
+			if err := podcasts.RefreshPodcasts(); err != nil {
 				log.Printf("failed to refresh some feeds: %s", err)
 			}
 		})
@@ -414,10 +426,13 @@ func main() {
 	})
 
 	errgrp.Go(func() error {
+		if podcasts == nil {
+			return nil
+		}
 		defer logJob("podcast download")()
 
 		for range dbNotify.Listen(ctx, 5*time.Second, 0) {
-			if err := podcast.DownloadTick(); err != nil {
+			if err := podcasts.DownloadTick(); err != nil {
 				log.Printf("failed to download podcast: %s", err)
 			}
 		}
@@ -425,14 +440,14 @@ func main() {
 	})
 
 	errgrp.Go(func() error {
-		if *confPodcastPurgeAgeDays == 0 {
+		if podcasts == nil || *confPodcastPurgeAgeDays == 0 {
 			return nil
 		}
 
 		defer logJob("podcast purge")()
 
 		ctxTick(ctx, 24*time.Hour, func() {
-			if err := podcast.PurgeOldPodcasts(time.Duration(*confPodcastPurgeAgeDays) * 24 * time.Hour); err != nil {
+			if err := podcasts.PurgeOldPodcasts(time.Duration(*confPodcastPurgeAgeDays) * 24 * time.Hour); err != nil {
 				log.Printf("error purging old podcasts: %v", err)
 			}
 		})
@@ -545,6 +560,13 @@ func (pa *pathAliases) Set(value string) error {
 	}
 	*pa = append(*pa, pathAlias{path: value})
 	return nil
+}
+
+func validateOptionalPath(p string) (string, error) {
+	if p == "" {
+		return "", nil
+	}
+	return validatePath(p)
 }
 
 func validatePath(p string) (string, error) {

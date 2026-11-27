@@ -63,7 +63,7 @@ func Lookup(dbc *db.DB, musicPaths []string, podcastsPath string, path string) (
 		return nil, ErrNotAbs
 	}
 
-	if strings.HasPrefix(path, podcastsPath) {
+	if podcastsPath != "" && strings.HasPrefix(path, podcastsPath) {
 		podcastPath, episodeFilename := filepath.Split(path)
 
 		q := dbc.

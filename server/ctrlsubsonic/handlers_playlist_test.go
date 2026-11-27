@@ -12,6 +12,7 @@ import (
 
 	playlistp "go.senan.xyz/gonic/playlist"
 	"go.senan.xyz/gonic/server/ctrlsubsonic/spec"
+	"go.senan.xyz/gonic/server/ctrlsubsonic/specid"
 )
 
 // pinPlaylistTimes pins file mtimes -- getPlaylists reads them as UpdatedAt.
@@ -61,7 +62,15 @@ func TestCreateOrUpdatePlaylist(t *testing.T) {
 		"name":   {"new-playlist"},
 		"songId": {f.trackAB1.SID().String(), f.trackVA0.SID().String()},
 	})
-	var sub spec.SubsonicResponse
+	// Only decode the fields used here: unplayed entries encode played as "".
+	var sub struct {
+		Response struct {
+			Status   string `json:"status"`
+			Playlist *struct {
+				ID specid.ID `json:"id"`
+			} `json:"playlist"`
+		} `json:"subsonic-response"`
+	}
 	if err := json.Unmarshal([]byte(body), &sub); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}

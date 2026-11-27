@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"mime"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -38,6 +39,10 @@ func TestMain(m *testing.M) {
 	gonic.Version = ""
 	log.SetOutput(io.Discard)
 	time.Local = time.UTC //nolint:gosmopolitan
+	// Keep golden responses independent of the host's MIME database.
+	if err := mime.AddExtensionType(".flac", "audio/flac"); err != nil {
+		panic(err)
+	}
 	os.Exit(m.Run())
 }
 

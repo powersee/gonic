@@ -15,3 +15,5 @@ dist
 .env
 config
 genre-tree
+/gonic-cache/
+test

@@ -10,6 +10,11 @@ import (
 )
 
 func (c *Controller) ServeGetPodcasts(r *http.Request) *spec.Response {
+	if c.podcasts == nil {
+		sub := spec.NewResponse()
+		sub.Podcasts = &spec.Podcasts{List: []*spec.PodcastChannel{}}
+		return sub
+	}
 	params := r.Context().Value(CtxParams).(params.Params)
 	isIncludeEpisodes := params.GetOrBool("includeEpisodes", true)
 	id := params.GetOrID("id", specid.ID{})
@@ -27,6 +32,11 @@ func (c *Controller) ServeGetPodcasts(r *http.Request) *spec.Response {
 }
 
 func (c *Controller) ServeGetNewestPodcasts(r *http.Request) *spec.Response {
+	if c.podcasts == nil {
+		sub := spec.NewResponse()
+		sub.NewestPodcasts = &spec.NewestPodcasts{List: []*spec.PodcastEpisode{}}
+		return sub
+	}
 	params := r.Context().Value(CtxParams).(params.Params)
 	count := params.GetOrInt("count", 10)
 	episodes, err := c.podcasts.GetNewestPodcastEpisodes(count)
@@ -42,6 +52,9 @@ func (c *Controller) ServeGetNewestPodcasts(r *http.Request) *spec.Response {
 }
 
 func (c *Controller) ServeDownloadPodcastEpisode(r *http.Request) *spec.Response {
+	if c.podcasts == nil {
+		return spec.NewError(0, "podcasts are disabled; configure -podcast-path to enable")
+	}
 	user := r.Context().Value(CtxUser).(*db.User)
 	if !user.IsAdmin {
 		return spec.NewError(50, "user not admin")
@@ -58,6 +71,9 @@ func (c *Controller) ServeDownloadPodcastEpisode(r *http.Request) *spec.Response
 }
 
 func (c *Controller) ServeCreatePodcastChannel(r *http.Request) *spec.Response {
+	if c.podcasts == nil {
+		return spec.NewError(0, "podcasts are disabled; configure -podcast-path to enable")
+	}
 	user := r.Context().Value(CtxUser).(*db.User)
 	if !user.IsAdmin {
 		return spec.NewError(50, "user not admin")
@@ -75,6 +91,9 @@ func (c *Controller) ServeCreatePodcastChannel(r *http.Request) *spec.Response {
 }
 
 func (c *Controller) ServeRefreshPodcasts(r *http.Request) *spec.Response {
+	if c.podcasts == nil {
+		return spec.NewError(0, "podcasts are disabled; configure -podcast-path to enable")
+	}
 	user := r.Context().Value(CtxUser).(*db.User)
 	if !user.IsAdmin {
 		return spec.NewError(50, "user not admin")
@@ -86,6 +105,9 @@ func (c *Controller) ServeRefreshPodcasts(r *http.Request) *spec.Response {
 }
 
 func (c *Controller) ServeDeletePodcastChannel(r *http.Request) *spec.Response {
+	if c.podcasts == nil {
+		return spec.NewError(0, "podcasts are disabled; configure -podcast-path to enable")
+	}
 	user := r.Context().Value(CtxUser).(*db.User)
 	if !user.IsAdmin {
 		return spec.NewError(50, "user not admin")
@@ -102,6 +124,9 @@ func (c *Controller) ServeDeletePodcastChannel(r *http.Request) *spec.Response {
 }
 
 func (c *Controller) ServeDeletePodcastEpisode(r *http.Request) *spec.Response {
+	if c.podcasts == nil {
+		return spec.NewError(0, "podcasts are disabled; configure -podcast-path to enable")
+	}
 	user := r.Context().Value(CtxUser).(*db.User)
 	if !user.IsAdmin {
 		return spec.NewError(50, "user not admin")

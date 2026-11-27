@@ -18,6 +18,11 @@ import (
 )
 
 func (c *Controller) ServeGetPlaylists(r *http.Request) *spec.Response {
+	if c.playlistStore == nil {
+		sub := spec.NewResponse()
+		sub.Playlists = &spec.Playlists{List: []*spec.Playlist{}}
+		return sub
+	}
 	params := r.Context().Value(CtxParams).(paramsp.Params)
 	user := r.Context().Value(CtxUser).(*db.User)
 	paths, err := c.playlistStore.List()
@@ -47,6 +52,9 @@ func (c *Controller) ServeGetPlaylists(r *http.Request) *spec.Response {
 }
 
 func (c *Controller) ServeGetPlaylist(r *http.Request) *spec.Response {
+	if c.playlistStore == nil {
+		return spec.NewError(0, "playlists are disabled; configure -playlists-path to enable")
+	}
 	user := r.Context().Value(CtxUser).(*db.User)
 	params := r.Context().Value(CtxParams).(paramsp.Params)
 	playlistID, err := params.GetFirstID("id", "playlistId")
@@ -70,6 +78,9 @@ func (c *Controller) ServeGetPlaylist(r *http.Request) *spec.Response {
 }
 
 func (c *Controller) ServeCreateOrUpdatePlaylist(r *http.Request) *spec.Response {
+	if c.playlistStore == nil {
+		return spec.NewError(0, "playlists are disabled; configure -playlists-path to enable")
+	}
 	user := r.Context().Value(CtxUser).(*db.User)
 	params := r.Context().Value(CtxParams).(paramsp.Params)
 
@@ -127,6 +138,9 @@ func (c *Controller) ServeCreateOrUpdatePlaylist(r *http.Request) *spec.Response
 }
 
 func (c *Controller) ServeUpdatePlaylist(r *http.Request) *spec.Response {
+	if c.playlistStore == nil {
+		return spec.NewError(0, "playlists are disabled; configure -playlists-path to enable")
+	}
 	user := r.Context().Value(CtxUser).(*db.User)
 	p := r.Context().Value(CtxParams).(paramsp.Params)
 
@@ -183,6 +197,9 @@ func (c *Controller) ServeUpdatePlaylist(r *http.Request) *spec.Response {
 }
 
 func (c *Controller) ServeDeletePlaylist(r *http.Request) *spec.Response {
+	if c.playlistStore == nil {
+		return spec.NewError(0, "playlists are disabled; configure -playlists-path to enable")
+	}
 	user := r.Context().Value(CtxUser).(*db.User)
 	params := r.Context().Value(CtxParams).(paramsp.Params)
 	playlistID, err := params.GetFirstID("id", "playlistId")

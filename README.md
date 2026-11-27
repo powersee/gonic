@@ -60,12 +60,25 @@ strings are translation keys and also serve as the fallback for missing entries.
 
 ## configuration options
 
+only the music directory is required for a minimal startup:
+
+```sh
+./gonic -music-path /path/to/music
+```
+
+the database defaults to `./gonic.db`, and the cache directory defaults to
+`./gonic-cache` (created automatically). podcasts and playlists are disabled
+unless `-podcast-path` and `-playlists-path`, respectively, are set. to enable
+either feature, provide an existing directory using the corresponding flag,
+environment variable, or config file option. when podcasts are disabled, their
+background jobs and admin controls are disabled too.
+
 | env var                             | command line arg               | description                                                                                                                                                                                                                                                                       |
 | ----------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GONIC_MUSIC_PATH`                  | `-music-path`                  | path to your music collection (see also multi-folder support below)                                                                                                                                                                                                               |
-| `GONIC_PODCAST_PATH`                | `-podcast-path`                | path to a podcasts directory                                                                                                                                                                                                                                                      |
-| `GONIC_PLAYLISTS_PATH`              | `-playlists-path`              | path to new or existing directory with m3u files for subsonic playlists. items in the directory should be in the format `<userid>/<name>.m3u`. for example the admin user could have `1/my-playlist.m3u`. gonic create and make changes to these playlists over the subsonic api. |
-| `GONIC_CACHE_PATH`                  | `-cache-path`                  | path to store audio transcodes, covers, etc                                                                                                                                                                                                                                       |
+| `GONIC_PODCAST_PATH`                | `-podcast-path`                | **optional** path to a podcasts directory. podcasts are disabled if omitted. |
+| `GONIC_PLAYLISTS_PATH`              | `-playlists-path`              | **optional** path to a directory with m3u files for subsonic playlists. playlists are disabled if omitted. items use the format `<userid>/<name>.m3u`, e.g. `1/my-playlist.m3u` for the admin user. |
+| `GONIC_CACHE_PATH`                  | `-cache-path`                  | **optional** path to store audio transcodes, covers, etc (_default_ `./gonic-cache`, created automatically) |
 | `GONIC_DB_PATH`                     | `-db-path`                     | **optional** path to database file                                                                                                                                                                                                                                                |
 | `GONIC_HTTP_LOG`                    | `-http-log`                    | **optional** http request logging, enabled by default                                                                                                                                                                                                                             |
 | `GONIC_LISTEN_ADDR`                 | `-listen-addr`                 | **optional** host and port to listen on (eg. `0.0.0.0:4747`, `127.0.0.1:4747`) (_default_ `0.0.0.0:4747`)                                                                                                                                                                         |
