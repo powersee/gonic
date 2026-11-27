@@ -4,11 +4,11 @@
 {{ component "block" (props .
     "Icon" "user"
     "Name" (tr $.Language "update last.fm api keys")
-    "Desc" (tr $.Language "you can get an api key from last.fm here <a class='text-blue-500' href='https://www.last.fm/api/account/create' target='_blank' rel='noopener noreferrer'>here</a>. note, only the <span class='italic text-gray-800'>application name</span> field is required")
+    "Desc" (tr $.Language "you can get an api key from last.fm here <a class='text-link' href='https://www.last.fm/api/account/create' target='_blank' rel='noopener noreferrer'>here</a>. note, only the <span class='italic text-foreground'>application name</span> field is required")
 ) }}
     <div class="flex flex-col gap-2 items-end">
-    <p class="text-gray-500">{{ tr $.Language "current key" }} <span class="font-bold text-gray-800 italic">{{ default (tr $.Language "not set") .CurrentLastFMAPIKey }}</span></p>
-    <p class="text-gray-500">{{ tr $.Language "current secret" }} <span class="font-bold text-gray-800 italic">{{ default (tr $.Language "not set") .CurrentLastFMAPISecret }}</span></p>
+    <p class="text-muted">{{ tr $.Language "current key" }} <span class="font-bold text-foreground italic">{{ default (tr $.Language "not set") .CurrentLastFMAPIKey }}</span></p>
+    <p class="text-muted">{{ tr $.Language "current secret" }} <span class="font-bold text-foreground italic">{{ default (tr $.Language "not set") .CurrentLastFMAPISecret }}</span></p>
     <form class="contents" action="{{ path "/admin/update_lastfm_api_key_do" }}" method="post">
     <input type="text" id="api_key" name="api_key" placeholder="{{ tr $.Language "new key" }}">
     <input type="text" id="secret" name="secret" placeholder="{{ tr $.Language "new secret" }}">

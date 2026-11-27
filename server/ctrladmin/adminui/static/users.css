@@ -20,7 +20,7 @@
 }
 
 .user-row + .user-row {
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid rgb(var(--color-separator));
 }
 
 .user-details {
@@ -62,7 +62,7 @@
 }
 
 .user-management a:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid rgb(var(--color-link));
   outline-offset: 3px;
 }
 
