@@ -18,3 +18,4 @@ genre-tree
 /gonic-cache/
 test
 .agents
+gonic-*
