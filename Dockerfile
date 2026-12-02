@@ -15,8 +15,6 @@ RUN  \
 FROM alpine:3.24
 LABEL org.opencontainers.image.source=https://github.com/sentriz/gonic
 RUN apk add -U --no-cache \
-    ffmpeg \
-    mpv \
     ca-certificates \
     tzdata \
     tini \
